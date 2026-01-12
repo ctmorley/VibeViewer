@@ -1,0 +1,66 @@
+[package]
+name = "vibeviewer-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+build = "build.rs"
+
+[[bin]]
+name = "vibeviewer"
+path = "src/main.rs"
+
+[lib]
+name = "vibeviewer_core"
+path = "src/lib.rs"
+
+[features]
+default = []
+native-renderer = []
+
+[build-dependencies]
+cc = "1.0"
+
+[dependencies]
+# Async runtime
+tokio = { workspace = true }
+
+# Web framework
+axum = { workspace = true }
+tower = { workspace = true }
+tower-http = { workspace = true }
+
+# Serialization
+serde = { workspace = true }
+serde_json = { workspace = true }
+
+# Error handling
+thiserror = { workspace = true }
+anyhow = { workspace = true }
+
+# Logging/tracing
+tracing = { workspace = true }
+tracing-subscriber = { workspace = true }
+
+# DICOM
+dicom-object = { workspace = true }
+dicom-parser = { workspace = true }
+dicom-dictionary-std = { workspace = true }
+dicom-pixeldata = { workspace = true }
+
+# Utilities
+uuid = { workspace = true }
+parking_lot = { workspace = true }
+bytes = { workspace = true }
+base64 = { workspace = true }
+
+# Image processing
+image = { workspace = true }
+
+# GPU rendering
+wgpu = "24"
+pollster = "0.4"
+bytemuck = { version = "1.14", features = ["derive"] }
+half = "2.4"
+
+[dev-dependencies]
+tokio-test = { workspace = true }

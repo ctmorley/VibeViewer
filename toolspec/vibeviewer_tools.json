@@ -1,0 +1,225 @@
+{
+  "name": "vibeviewer",
+  "version": "1.0.0",
+  "description": "Medical imaging viewer tools for DICOM study management and viewport control",
+  "base_url": "http://127.0.0.1:3000/api/v1",
+  "tools": [
+    {
+      "name": "health_check",
+      "description": "Check if the VibeViewer core service is running and healthy",
+      "input_schema": {
+        "type": "object",
+        "properties": {},
+        "required": []
+      },
+      "endpoint": {
+        "method": "GET",
+        "path": "/health"
+      }
+    },
+    {
+      "name": "list_capabilities",
+      "description": "List all available tool endpoints and their descriptions",
+      "input_schema": {
+        "type": "object",
+        "properties": {},
+        "required": []
+      },
+      "endpoint": {
+        "method": "GET",
+        "path": "/capabilities"
+      }
+    },
+    {
+      "name": "import_study",
+      "description": "Import a DICOM study from a directory path. Recursively scans for .dcm files and indexes by study/series/instance.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "Absolute path to directory containing DICOM files"
+          },
+          "recursive": {
+            "type": "boolean",
+            "description": "Whether to recursively scan subdirectories (default: true)"
+          }
+        },
+        "required": ["path"]
+      },
+      "endpoint": {
+        "method": "POST",
+        "path": "/study/import"
+      }
+    },
+    {
+      "name": "list_studies",
+      "description": "List all imported DICOM studies with their IDs, patient info, and series counts",
+      "input_schema": {
+        "type": "object",
+        "properties": {},
+        "required": []
+      },
+      "endpoint": {
+        "method": "GET",
+        "path": "/study"
+      }
+    },
+    {
+      "name": "get_study",
+      "description": "Get detailed metadata for a specific study including all series information",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "study_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "UUID of the study to retrieve"
+          }
+        },
+        "required": ["study_id"]
+      },
+      "endpoint": {
+        "method": "GET",
+        "path": "/study/{study_id}"
+      }
+    },
+    {
+      "name": "create_viewport",
+      "description": "Create a new viewport for displaying medical images. Returns a viewport_id for subsequent operations.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "purpose": {
+            "type": "string",
+            "description": "Optional label for the viewport (e.g., 'primary', 'comparison')"
+          }
+        },
+        "required": []
+      },
+      "endpoint": {
+        "method": "POST",
+        "path": "/viewport/create"
+      }
+    },
+    {
+      "name": "bind_series",
+      "description": "Bind a DICOM series to a viewport. This loads the series data and prepares it for rendering.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "viewport_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "UUID of the viewport"
+          },
+          "study_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "UUID of the study containing the series"
+          },
+          "series_uid": {
+            "type": "string",
+            "description": "DICOM SeriesInstanceUID to bind"
+          }
+        },
+        "required": ["viewport_id", "study_id", "series_uid"]
+      },
+      "endpoint": {
+        "method": "POST",
+        "path": "/viewport/{viewport_id}/bind"
+      }
+    },
+    {
+      "name": "set_slice",
+      "description": "Set the current slice index for a viewport. Use this to navigate through a CT/MRI stack.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "viewport_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "UUID of the viewport"
+          },
+          "index": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Zero-based slice index"
+          }
+        },
+        "required": ["viewport_id", "index"]
+      },
+      "endpoint": {
+        "method": "POST",
+        "path": "/viewport/{viewport_id}/slice"
+      }
+    },
+    {
+      "name": "set_window_level",
+      "description": "Set window/level (contrast/brightness) for a viewport. Common presets: Soft Tissue (40/400), Lung (-600/1500), Bone (300/1500), Brain (50/350).",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "viewport_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "UUID of the viewport"
+          },
+          "center": {
+            "type": "number",
+            "description": "Window center (level) in Hounsfield Units for CT"
+          },
+          "width": {
+            "type": "number",
+            "minimum": 1,
+            "description": "Window width in Hounsfield Units for CT"
+          }
+        },
+        "required": ["viewport_id", "center", "width"]
+      },
+      "endpoint": {
+        "method": "POST",
+        "path": "/viewport/{viewport_id}/window-level"
+      }
+    },
+    {
+      "name": "get_viewport_state",
+      "description": "Get the current state of a viewport including slice index, window/level, and bound series info",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "viewport_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "UUID of the viewport"
+          }
+        },
+        "required": ["viewport_id"]
+      },
+      "endpoint": {
+        "method": "GET",
+        "path": "/viewport/{viewport_id}/state"
+      }
+    },
+    {
+      "name": "render_viewport",
+      "description": "Render the current viewport state to a PNG image. Returns binary image data.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "viewport_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "UUID of the viewport"
+          }
+        },
+        "required": ["viewport_id"]
+      },
+      "endpoint": {
+        "method": "GET",
+        "path": "/viewport/{viewport_id}/render",
+        "response_type": "image/png"
+      }
+    }
+  ]
+}

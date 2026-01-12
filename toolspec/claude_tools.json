@@ -1,0 +1,143 @@
+[
+  {
+    "name": "import_study",
+    "description": "Import a DICOM study from a directory. Scans for .dcm files and indexes by study/series/instance.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "description": "Absolute path to directory containing DICOM files"
+        }
+      },
+      "required": ["path"]
+    }
+  },
+  {
+    "name": "list_studies",
+    "description": "List all imported DICOM studies with patient ID, description, and series count",
+    "input_schema": {
+      "type": "object",
+      "properties": {},
+      "required": []
+    }
+  },
+  {
+    "name": "get_study",
+    "description": "Get study metadata including all series with modalities and image counts",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "study_id": {
+          "type": "string",
+          "description": "UUID of the study"
+        }
+      },
+      "required": ["study_id"]
+    }
+  },
+  {
+    "name": "create_viewport",
+    "description": "Create a new viewport for displaying images. Returns viewport_id.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "purpose": {
+          "type": "string",
+          "description": "Optional label (e.g., 'primary', 'comparison')"
+        }
+      },
+      "required": []
+    }
+  },
+  {
+    "name": "bind_series",
+    "description": "Load a DICOM series into a viewport for viewing",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "viewport_id": {
+          "type": "string",
+          "description": "UUID of the viewport"
+        },
+        "study_id": {
+          "type": "string",
+          "description": "UUID of the study"
+        },
+        "series_uid": {
+          "type": "string",
+          "description": "DICOM SeriesInstanceUID"
+        }
+      },
+      "required": ["viewport_id", "study_id", "series_uid"]
+    }
+  },
+  {
+    "name": "set_slice",
+    "description": "Navigate to a specific slice in the image stack (0-indexed)",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "viewport_id": {
+          "type": "string",
+          "description": "UUID of the viewport"
+        },
+        "index": {
+          "type": "integer",
+          "description": "Slice index (0 = first slice)"
+        }
+      },
+      "required": ["viewport_id", "index"]
+    }
+  },
+  {
+    "name": "set_window_level",
+    "description": "Set window/level (contrast). Presets: Soft Tissue (40/400), Lung (-600/1500), Bone (300/1500), Brain (50/350)",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "viewport_id": {
+          "type": "string",
+          "description": "UUID of the viewport"
+        },
+        "center": {
+          "type": "number",
+          "description": "Window center in HU"
+        },
+        "width": {
+          "type": "number",
+          "description": "Window width in HU"
+        }
+      },
+      "required": ["viewport_id", "center", "width"]
+    }
+  },
+  {
+    "name": "get_viewport_state",
+    "description": "Get current viewport state: slice index, count, window/level, image dimensions",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "viewport_id": {
+          "type": "string",
+          "description": "UUID of the viewport"
+        }
+      },
+      "required": ["viewport_id"]
+    }
+  },
+  {
+    "name": "render_viewport",
+    "description": "Render current viewport to PNG image",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "viewport_id": {
+          "type": "string",
+          "description": "UUID of the viewport"
+        }
+      },
+      "required": ["viewport_id"]
+    }
+  }
+]

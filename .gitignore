@@ -1,0 +1,50 @@
+# Rust
+/target/
+**/*.rs.bk
+Cargo.lock
+
+# C++
+/renderer/build/
+*.o
+*.a
+*.so
+*.dylib
+*.dll
+*.lib
+*.exe
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+compile_commands.json
+.cmake/
+
+# Node/Tauri
+/app/node_modules/
+/app/dist/
+/app/src-tauri/target/
+.npm/
+*.tsbuildinfo
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Test data (may contain large files)
+/testdata/*.dcm
+/testdata/**/*.dcm
+
+# Logs
+*.log
+logs/
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Build artifacts
+*.pdb
